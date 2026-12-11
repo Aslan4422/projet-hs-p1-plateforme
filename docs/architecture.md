@@ -34,5 +34,28 @@
   * *Attendu :* Document écrit définissant le périmètre d'audit précis (IP cibles, ports, référentiel CIS) signé dès J1.
   * *Fourni :* Compte d'audit en lecture seule sur le cluster, accès sur le périmètre signé et application des correctifs post-audit (R3).
  
-  * <img width="1382" height="795" alt="image" src="https://github.com/user-attachments/assets/aeebb2e9-3dc0-4b88-ad8d-96cc7e1386b7" />
+  
 
+## 5. Schéma d'architecture
+
+```mermaid
+flowchart TB
+    subgraph Proxmox["Hyperviseur Proxmox VE — Plateforme P1 (Debian 12 / Ansible)"]
+        direction TB
+        Secours["vm-p1-secours (Livrable fin R1)<br/>Docker Engine + Docker Compose"]
+        
+        subgraph K3s["Cluster K3s Durci (Livrable J2 — 3 nœuds)"]
+            Master["vm-p1-master-01<br/>Control-plane K3s + Traefik (HTTPS) + Registry"]
+            W1["vm-p1-worker-01<br/>Pods P4 & P5 + Stockage persistant"]
+            W2["vm-p1-worker-02<br/>Pods P4 & P5 (Haute disponibilité)"]
+            Master --- W1
+            Master --- W2
+        end
+    end
+
+    Users(["Utilisateurs / Clients"]) -->|"HTTPS 443 : portail.hs.local & auth.hs.local"| Master
+    P4(["Équipe P4 — Portail HS"]) -->|"Push images Docker"| Master
+    P5(["Équipe P5 — Identité"]) <-->|"Keycloak + SSO / MFA admin"| K3s
+    K3s -->|"Flux Syslog / Agents & Métriques"| P2(["Équipe P2 — SOC"])
+    P3(["Équipe P3 — Audit"]) -.->|"Tests CIS Benchmark & Compte audit (R3)"| K3s
+```
