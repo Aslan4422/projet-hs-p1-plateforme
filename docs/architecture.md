@@ -33,3 +33,6 @@
 * **P3 — Audit :**
   * *Attendu :* Document écrit définissant le périmètre d'audit précis (IP cibles, ports, référentiel CIS) signé dès J1.
   * *Fourni :* Compte d'audit en lecture seule sur le cluster, accès sur le périmètre signé et application des correctifs post-audit (R3).
+ 
+  * <img width="1382" height="795" alt="image" src="https://github.com/user-attachments/assets/aeebb2e9-3dc0-4b88-ad8d-96cc7e1386b7" />
+
